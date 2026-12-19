@@ -16,3 +16,43 @@ A garantia aqui não está no código: está na constraint `unique (provedor, id
 | `GET` | `/api/v1/transacoes/{id}` | Busca por id. |
 | `GET` | `/api/v1/transacoes?pagina=0&tamanho=20` | Listagem paginada, tamanho máximo de 100. |
 | `GET` | `/actuator/health` | Estado da aplicação. |
+
+## Decisões de projeto
+
+- **Idempotência no banco**, não no código. `find` seguido de `save` não sobrevive a concorrência: duas requisições passam pela consulta vazia ao mesmo tempo e a segunda falha com violação de constraint sob carga.
+- **Flyway com `ddl-auto: validate`**. O schema é versionado em SQL e o Hibernate apenas confere se as entidades batem com ele.
+- **`timestamptz` em vez de `timestamp`**. Conciliação compara janelas de tempo entre sistemas que operam em fusos diferentes.
+- **Duas colunas de tempo**. `ocorrida_em` é o instante no provedor, `criada_em` é o nosso. A janela de conciliação usa sempre `ocorrida_em`, para que webhook atrasado não caia no período errado.
+- **Postgres na porta 5433 no host**, para não conflitar com uma instalação local na 5432.
+- **`ProblemDetail`** (RFC 9457) nos erros de validação.
+- **Português no domínio, inglês na tecnologia.** Classes, tabelas, colunas, rotas e campos JSON em português; `JpaRepository`, anotações e verbos HTTP como são.
+
+O detalhe de cada decisão, incluindo as alternativas descartadas, está em [docs/decisoes.md](docs/decisoes.md).
+
+## Stack
+
+Java 21, Spring Boot, Spring Data JPA, PostgreSQL 16, Flyway, Maven Wrapper, Docker Compose
+
+## Como rodar
+
+Pré-requisitos: Java 21 e Docker em execução.
+
+    docker compose up -d
+    ./mvnw spring-boot:run
+
+A aplicação sobe em `http://localhost:8080` e aplica as migrations na inicialização.
+
+## Exemplo
+
+    curl -i -X POST http://localhost:8080/api/v1/transacoes \
+      -H 'Content-Type: application/json' \
+      -d '{"provedor":"stripe","idExterno":"ch_123","valor":199.90,"moeda":"BRL","situacao":"CAPTURADA","ocorridaEm":"2026-12-19T14:00:00-03:00"}'
+
+Rodando duas vezes: `201 Created` na primeira, `200 OK` na segunda, mesmo `id` e uma única linha na tabela.
+
+## Documentação
+
+- [docs/visao-geral.md](docs/visao-geral.md): para que serve, fluxo e estrutura de pastas
+- [docs/decisoes.md](docs/decisoes.md): por que o código está assim
+- [docs/glossario.md](docs/glossario.md): termos do domínio
+- [docs/roteiro.md](docs/roteiro.md): o que está pronto e o que falta

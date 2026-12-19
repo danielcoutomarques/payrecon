@@ -15,3 +15,17 @@ O problema que originou o projeto é operacional: provedores reenviam webhook, f
 5. A transação fica disponível em `GET /api/v1/transacoes/{id}` e na listagem paginada.
 
 O passo 3 é o ponto crítico. A decisão sobre duplicidade acontece no banco, em uma instrução única, e não no código da aplicação.
+
+
+## O que ainda não existe
+
+Importação por arquivo, motor de matching e relatório de divergências estão no roteiro, não no código. A tabela `execucao_conciliacao` já existe no schema para que a próxima etapa não precise de migration nova, mas nada escreve nela ainda.
+
+## Estrutura de pastas
+
+    dominio/       entidades e enums, sem dependência de HTTP
+    repositorio/   acesso a dados, incluindo o insert idempotente
+    servico/       regra de ingestão e consulta
+    api/           controlador REST, DTOs e tratamento de erro
+
+A separação existe para que a regra de negócio não dependa do transporte. Se amanhã entrar um consumidor de fila, ele chama o mesmo `ServicoIngestao`.
