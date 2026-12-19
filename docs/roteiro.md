@@ -10,6 +10,9 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 - Validação de entrada com resposta em `ProblemDetail`
 - Postgres local via Docker Compose na porta 5433
 - Teste de concorrência com Testcontainers: 8 threads por evento, 20 rodadas, uma linha por evento
+- Mensagens de validação traduzidas via `ValidationMessages.properties`
+- Arquivos de teste do Initializr consolidados em um único teste
+- Pipeline de CI no GitHub Actions rodando `./mvnw verify` com Testcontainers
 
 ## Próximo
 
@@ -19,12 +22,6 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 **Motor de matching.** Comparação entre a transação do provedor e a da fonte interna usando `(provedor, id_externo)`, registrando o que foi conciliado e o que divergiu em `execucao_conciliacao`.
 
 **Relatório de divergências.** Endpoint que devolve, por execução, o que ficou sem par de cada lado.
-
-## Pendências menores
-
-- Mensagens de validação saem em inglês (`must not be null`), porque o Hibernate Validator usa o locale padrão da JVM. Ajuste de configuração, junto com o acabamento.
-- Os três arquivos de teste gerados pelo Initializr se sobrepõem (`PayreconApplicationTests`, `TestPayreconApplication`, `TestcontainersConfiguration`). Consolidar quando entrar o primeiro teste de verdade.
-- Pipeline de CI no GitHub Actions, rodando `./mvnw verify` com Testcontainers.
 
 ## Fora de escopo
 

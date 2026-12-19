@@ -1,5 +1,7 @@
 # PayRecon
 
+![CI](https://github.com/danielcoutomarques/payrecon/actions/workflows/ci.yml/badge.svg)
+
 Serviço de conciliação de pagamentos: ingere transações de múltiplos provedores de forma idempotente e serve de base para comparar fontes e expor divergências.
 
 ## O problema
