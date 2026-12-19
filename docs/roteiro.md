@@ -9,10 +9,10 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 - Endpoints de criação, busca por id e listagem paginada
 - Validação de entrada com resposta em `ProblemDetail`
 - Postgres local via Docker Compose na porta 5433
+- Teste de concorrência com Testcontainers: 8 threads por evento, 20 rodadas, uma linha por evento
 
 ## Próximo
 
-**Teste de idempotência concorrente.** Duas threads disparando o mesmo `id_externo` ao mesmo tempo, esperando uma linha no banco. Hoje a propriedade foi verificada em sequência, com duas requisições manuais. É o teste mais importante do projeto, porque a garantia que ele verifica é o motivo de o projeto existir.
 
 **Importação de extrato.** Leitura de CSV ou OFX para alimentar a fonte interna. Precisa de decisão sobre formato de arquivo e sobre o que fazer com linha inválida no meio do lote.
 

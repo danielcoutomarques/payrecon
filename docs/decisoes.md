@@ -53,3 +53,11 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 **Decisão.** O Postgres do compose publica 5433 para fora e mantém 5432 dentro da rede do container.
 
 **Consequência.** Não conflita com uma instalação local do Postgres na porta padrão, situação comum em máquina de desenvolvimento.
+
+## 8. Teste de concorrência em vez de confiança na revisão
+
+**Contexto.** A idempotência foi verificada com duas requisições manuais em sequência. Esse cenário não prova nada sobre o caso real, porque a segunda requisição encontra a primeira já commitada e nunca disputa a constraint.
+
+**Decisão.** Um teste com 8 threads disparadas pelo mesmo `CountDownLatch`, repetido 20 vezes com identificadores diferentes, conferindo que exatamente uma chamada cria, que todos os ids coincidem e que o banco mantém uma linha.
+
+**Consequência.** A garantia fica verificada por build, não por inspeção. O teste roda contra um Postgres efêmero na imagem `postgres:16-alpine`, fixa de propósito, para não mudar de comportamento quando a tag `latest` avançar. Não cobre múltiplas JVMs, mas a decisão sobre duplicidade está na constraint do banco sob `READ_COMMITTED`, que é o mesmo mecanismo para qualquer número de instâncias.
