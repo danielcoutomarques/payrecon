@@ -16,7 +16,6 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 
 ## Próximo
 
-
 **Importação de extrato.** Leitura de CSV ou OFX para alimentar a fonte interna. Precisa de decisão sobre formato de arquivo e sobre o que fazer com linha inválida no meio do lote.
 
 **Motor de matching.** Comparação entre a transação do provedor e a da fonte interna usando `(provedor, id_externo)`, registrando o que foi conciliado e o que divergiu em `execucao_conciliacao`.
