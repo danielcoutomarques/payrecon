@@ -30,3 +30,7 @@ jobs:
           name: relatorios-surefire
           path: target/surefire-reports/
           if-no-files-found: ignore
+        with:
+          name: relatorios-surefire
+          path: target/surefire-reports/
+          if-no-files-found: ignore
