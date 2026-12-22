@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -121,6 +122,52 @@ public class ServicoConciliacao {
 
         return new RespostaConciliacao(execucaoId, inicio, fim,
                 conciliadas, divergencias.size(), divergencias);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<RespostaConciliacao> buscar(UUID execucaoId) {
+        List<RespostaConciliacao> execucoes = jdbc.query("""
+                select id, inicio_periodo, fim_periodo, total_conciliadas, total_divergentes
+                  from execucao_conciliacao
+                 where id = ?
+                """, (rs, linha) -> new RespostaConciliacao(
+                        rs.getObject("id", UUID.class),
+                        rs.getObject("inicio_periodo", OffsetDateTime.class),
+                        rs.getObject("fim_periodo", OffsetDateTime.class),
+                        rs.getInt("total_conciliadas"),
+                        rs.getInt("total_divergentes"),
+                        List.of()),
+                execucaoId);
+
+        if (execucoes.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<DivergenciaResumo> divergencias = jdbc.query("""
+                select tipo, provedor, id_externo,
+                       valor_provedor, valor_interno,
+                       situacao_provedor, situacao_interno
+                  from divergencia_conciliacao
+                 where execucao_id = ?
+                 order by tipo, provedor, id_externo
+                """, (rs, linha) -> new DivergenciaResumo(
+                        TipoDivergencia.valueOf(rs.getString("tipo")),
+                        rs.getString("provedor"),
+                        rs.getString("id_externo"),
+                        rs.getBigDecimal("valor_provedor"),
+                        rs.getBigDecimal("valor_interno"),
+                        rs.getString("situacao_provedor"),
+                        rs.getString("situacao_interno")),
+                execucaoId);
+
+        RespostaConciliacao execucao = execucoes.get(0);
+        return Optional.of(new RespostaConciliacao(
+                execucao.execucaoId(),
+                execucao.inicioPeriodo(),
+                execucao.fimPeriodo(),
+                execucao.totalConciliadas(),
+                execucao.totalDivergentes(),
+                divergencias));
     }
 
     private static String chave(String provedor, String idExterno) {

@@ -23,7 +23,7 @@ O extrato entra por `POST /api/v1/transacoes/importacao`, em CSV, e grava em `tr
 
 ## O que ainda não existe
 
-O relatório como consulta: a resposta do POST já traz as divergências, mas falta um `GET` que leia uma execução já gravada. Importação por OFX também não existe; só CSV.
+Importação por OFX não existe; só CSV. Também não há listagem de execuções de conciliação — só leitura por id.
 
 ## Estrutura de pastas
 
