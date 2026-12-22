@@ -17,8 +17,6 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 - Motor de matching em `POST /api/v1/conciliacoes`, com janela obrigatória e quatro tipos de divergência
 - Leitura de execução de conciliação em `GET /api/v1/conciliacoes/{id}`
 
-## Próximo
-
 ## Fora de escopo
 
 Autenticação, multiusuário, interface web. O projeto é um serviço de ingestão e conciliação, e adicionar camadas só para parecer maior reduziria a clareza do que ele faz.
