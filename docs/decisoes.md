@@ -62,13 +62,13 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 
 **Consequência.** A garantia fica verificada por build, não por inspeção. O teste roda contra um Postgres efêmero na imagem `postgres:16-alpine`, fixa de propósito, para não mudar de comportamento quando a tag `latest` avançar. Não cobre múltiplas JVMs, mas a decisão sobre duplicidade está na constraint do banco sob `READ_COMMITTED`, que é o mesmo mecanismo para qualquer número de instâncias.
 
-## 9. Importação reusa a ingestão em vez de ter SQL próprio
+## 9. Importação alimenta a fonte interna com o mesmo padrão de idempotência
 
-**Contexto.** O extrato em CSV é uma segunda porta de entrada para a mesma tabela. Escrever um insert em lote próprio abriria um segundo lugar onde a regra de duplicidade mora.
+**Contexto.** O extrato em CSV é a fonte interna, não uma segunda porta para a tabela do provedor. Gravar no mesmo lugar impediria a conciliação de comparar duas fontes de verdade.
 
-**Decisão.** Cada linha válida chama `ServicoIngestao.ingerir`, exatamente como o webhook. Não existe SQL de duplicidade no importador. Linha repetida dentro do próprio arquivo também é tratada, porque a segunda chamada encontra a linha gravada pela primeira.
+**Decisão.** O importador grava em `transacao_interna`, por `ServicoIngestaoInterna`, que replica o padrão do `RepositorioTransacao`: um insert único com `on conflict (provedor, id_externo) do nothing`, e a constraint única decidindo duplicidade. O importador não tem SQL próprio.
 
-**Consequência.** A garantia fica num lugar só, e um teste que cobre ingestão cobre importação. O custo é o insert linha a linha, sem lote: um arquivo de dez mil linhas faz dez mil idas ao banco. Para o volume deste projeto é aceitável; se crescer, o ajuste é no repositório, não no importador.
+**Consequência.** A garantia continua num lugar só por tabela. Correção de rumo registrada: esta decisão dizia antes que a importação reusava `ServicoIngestao`; passou a valer com a tabela separada. O princípio que permanece é o de não ter regra de duplicidade no importador.
 
 ## 10. Linha inválida não derruba o lote
 
@@ -77,3 +77,29 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 **Decisão.** Cada linha é validada isoladamente. A inválida vira entrada em `erros`, com número da linha e motivo, e as demais seguem. O cabeçalho é a exceção: errado, o arquivo é rejeitado antes de processar qualquer linha, porque sem ele não há como saber o que cada coluna significa.
 
 **Consequência.** A resposta sempre informa o que foi feito: lidas, criadas, repetidas, inválidas e a lista de erros. Reprocessar o mesmo arquivo depois de corrigir é seguro, porque o que já entrou não duplica.
+
+## 11. Fonte interna em tabela separada
+
+**Contexto.** Webhook e extrato chegavam à mesma `transacao_pagamento`, com `unique (provedor, id_externo)`. O mesmo evento pelos dois lados viraria uma linha só, e não haveria "duas fontes" para comparar.
+
+**Alternativa descartada.** Coluna `origem` na tabela existente, com a constraint virando `(provedor, id_externo, origem)`. Funciona, mas mexe na constraint que o projeto inteiro foi construído em cima e invalida o teste de concorrência como prova.
+
+**Decisão.** Tabela `transacao_interna` com as mesmas colunas e a mesma constraint única. O matching compara as duas tabelas pela chave `(provedor, id_externo)`.
+
+**Consequência.** A idempotência do provedor fica intocada. A fonte interna tem idempotência própria, então reimportar o mesmo CSV não duplica.
+
+## 12. Janela obrigatória, com fim exclusivo, sobre ocorridaEm
+
+**Contexto.** Conciliar tudo de uma vez não deixa resultado reproduzível nem comparável com a rodada seguinte.
+
+**Decisão.** Toda conciliação exige `inicioPeriodo` e `fimPeriodo`, filtra as duas fontes por `ocorrida_em >= inicio and < fim` e grava uma linha em `execucao_conciliacao`. A janela usa a data do evento no provedor, nunca `criada_em`, pelo mesmo motivo da decisão sobre as duas colunas de tempo.
+
+**Consequência.** Cada execução tem identidade e pode ser repetida. Fim exclusivo evita sobreposição de janelas adjacentes.
+
+## 13. Uma linha por divergência, separando valor e situação
+
+**Contexto.** Um par pode discordar em valor e em situação ao mesmo tempo. Juntar as duas coisas numa linha só esconderia um dos fatos e complicaria o tratamento.
+
+**Decisão.** `VALOR_DIVERGENTE` e `SITUACAO_DIVERGENTE` são linhas distintas em `divergencia_conciliacao`, cada uma com os valores dos dois lados. `total_divergentes` em `execucao_conciliacao` conta linhas, não pares.
+
+**Consequência.** Quem trata divergência recebe fatos atômicos. O contador pode ser maior que o número de transações divergentes — é INTENCIONAL e deve ser lido assim.

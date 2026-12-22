@@ -13,13 +13,12 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 - Mensagens de validação traduzidas via `ValidationMessages.properties`
 - Arquivos de teste do Initializr consolidados em um único teste
 - Pipeline de CI no GitHub Actions rodando `./mvnw verify` com Testcontainers
-- Importação de extrato CSV em `POST /api/v1/transacoes/importacao`, reusando a ingestão idempotente, sem suporte a campo entre aspas
+- Importação de extrato CSV em `POST /api/v1/transacoes/importacao`, gravando na fonte interna "
+- Motor de matching em `POST /api/v1/conciliacoes`, com janela obrigatória e quatro tipos de divergência
 
 ## Próximo
 
-**Motor de matching.** Comparação entre a transação do provedor e a da fonte interna usando `(provedor, id_externo)`, registrando o que foi conciliado e o que divergiu em `execucao_conciliacao`.
-
-**Relatório de divergências.** Endpoint que devolve, por execução, o que ficou sem par de cada lado.
+**Relatório de divergências.** Consulta de uma execução já gravada (`GET /api/v1/conciliacoes/{id}`). Hoje a resposta do POST já traz a lista; falta ler depois.
 
 ## Fora de escopo
 

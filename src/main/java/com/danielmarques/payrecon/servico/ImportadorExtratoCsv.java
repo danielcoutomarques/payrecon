@@ -37,10 +37,10 @@ public class ImportadorExtratoCsv {
     private static final String CABECALHO = "provedor,idExterno,valor,moeda,situacao,ocorridaEm";
     private static final int COLUNAS = 6;
 
-    private final ServicoIngestao servicoIngestao;
+    private final ServicoIngestaoInterna servicoIngestao;
     private final Validator validador;
 
-    public ImportadorExtratoCsv(ServicoIngestao servicoIngestao, Validator validador) {
+    public ImportadorExtratoCsv(ServicoIngestaoInterna servicoIngestao, Validator validador) {
         this.servicoIngestao = servicoIngestao;
         this.validador = validador;
     }

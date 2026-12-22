@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -56,4 +57,11 @@ public interface RepositorioTransacao extends JpaRepository<TransacaoPagamento, 
                          @Param("moeda") String moeda,
                          @Param("situacao") String situacao,
                          @Param("ocorridaEm") OffsetDateTime ocorridaEm);
+    @Query("""
+            select t from TransacaoPagamento t
+             where t.ocorridaEm >= :inicio
+               and t.ocorridaEm < :fim
+            """)
+    List<TransacaoPagamento> buscarNaJanela(@Param("inicio") OffsetDateTime inicio,
+                                            @Param("fim") OffsetDateTime fim);
 }

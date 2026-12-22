@@ -18,6 +18,7 @@ A garantia aqui não está no código: está na constraint `unique (provedor, id
 | `GET` | `/api/v1/transacoes/{id}` | Busca por id. |
 | `GET` | `/api/v1/transacoes?pagina=0&tamanho=20` | Listagem paginada, tamanho máximo de 100. |
 | `POST` | `/api/v1/transacoes/importacao` | Importa extrato CSV. Devolve o resumo: lidas, criadas, repetidas, inválidas e os erros por linha. |
+| `POST` | `/api/v1/conciliacoes` | Compara provedor e fonte interna na janela informada e devolve o resumo com as divergências. |
 | `GET` | `/actuator/health` | Estado da aplicação. |
 
 ## Decisões de projeto
@@ -58,7 +59,7 @@ Rodando duas vezes: `201 Created` na primeira, `200 OK` na segunda, mesmo `id` e
 
     curl -s -X POST http://localhost:8080/api/v1/transacoes/importacao -F arquivo=@extrato.csv
 
-O CSV precisa do cabeçalho `provedor,idExterno,valor,moeda,situacao,ocorridaEm` e não suporta campo entre aspas. Cada linha válida entra pelo mesmo caminho idempotente do webhook; linha inválida volta na lista de erros com o número da linha, sem abortar o lote.
+O CSV precisa do cabeçalho `provedor,idExterno,valor,moeda,situacao,ocorridaEm` e não suporta campo entre aspas. Cada linha válida entra na fonte interna, tabela `transacao_interna`, com idempotência própria. Linha inválida volta na lista de erros com o número da linha, sem abortar o lote.
 
 ## Documentação
 

@@ -33,6 +33,11 @@ public class TratadorDeErros {
         return problema(excecao.getMessage());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail tratarArgumentoInvalido(IllegalArgumentException excecao) {
+        return problema(excecao.getMessage());
+    }
+
     @ExceptionHandler(UncheckedIOException.class)
     public ProblemDetail tratarLeituraDeArquivo(UncheckedIOException excecao) {
         return problema("nao foi possivel ler o arquivo");
