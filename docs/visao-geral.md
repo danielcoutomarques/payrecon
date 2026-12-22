@@ -17,9 +17,13 @@ O problema que originou o projeto é operacional: provedores reenviam webhook, f
 O passo 3 é o ponto crítico. A decisão sobre duplicidade acontece no banco, em uma instrução única, e não no código da aplicação.
 
 
+## Importação e conciliação
+
+O extrato entra por `POST /api/v1/transacoes/importacao`, em CSV, e grava em `transacao_interna`, tabela com idempotência própria. A conciliação roda em `POST /api/v1/conciliacoes` com janela obrigatória, compara as duas fontes por `(provedor, id_externo)` e grava a execução em `execucao_conciliacao` e as divergências em `divergencia_conciliacao`.
+
 ## O que ainda não existe
 
-Importação por arquivo, motor de matching e relatório de divergências estão no roteiro, não no código. A tabela `execucao_conciliacao` já existe no schema para que a próxima etapa não precise de migration nova, mas nada escreve nela ainda.
+O relatório como consulta: a resposta do POST já traz as divergências, mas falta um `GET` que leia uma execução já gravada. Importação por OFX também não existe; só CSV.
 
 ## Estrutura de pastas
 

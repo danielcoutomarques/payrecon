@@ -25,3 +25,10 @@
 **Matching.** O emparelhamento entre uma transação da fonte interna e uma do provedor, usando o par `(provedor, id_externo)` como chave de busca.
 
 **Webhook.** Requisição HTTP que o provedor envia quando algo muda. É a origem da duplicidade quando a entrega se repete.
+
+**Fonte interna.** O que o sistema interno registra sobre as mesmas transações. No código, `TransacaoInterna` e a tabela `transacao_interna`, separada de `transacao_pagamento` para que a conciliação compare duas fontes de verdade.
+
+**Execução de conciliação.** Uma rodada de comparação, identificada por `execucao_id`, com período e contadores. Gravada em `execucao_conciliacao`.
+
+**Tipos de divergência.** `SOMENTE_PROVEDOR` e `SOMENTE_INTERNO` (existe em um lado e não no outro), `VALOR_DIVERGENTE` e `SITUACAO_DIVERGENTE` (existe nos dois, com valor ou situação diferente). Um par pode gerar duas linhas.
+

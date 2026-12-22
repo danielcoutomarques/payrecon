@@ -13,7 +13,7 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 - Mensagens de validação traduzidas via `ValidationMessages.properties`
 - Arquivos de teste do Initializr consolidados em um único teste
 - Pipeline de CI no GitHub Actions rodando `./mvnw verify` com Testcontainers
-- Importação de extrato CSV em `POST /api/v1/transacoes/importacao`, gravando na fonte interna "
+- Importação de extrato CSV em `POST /api/v1/transacoes/importacao`, gravando na fonte interna
 - Motor de matching em `POST /api/v1/conciliacoes`, com janela obrigatória e quatro tipos de divergência
 
 ## Próximo
