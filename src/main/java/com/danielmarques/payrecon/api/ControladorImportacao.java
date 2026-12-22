@@ -1,11 +1,8 @@
 package com.danielmarques.payrecon.api;
 
-import com.danielmarques.payrecon.servico.CabecalhoInvalidoException;
+import com.danielmarques.payrecon.api.dto.ResumoImportacao;
 import com.danielmarques.payrecon.servico.ImportadorExtratoCsv;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 
 /** Importacao de extrato em CSV pelo mesmo caminho idempotente do webhook. */
 @RestController
@@ -27,22 +25,11 @@ public class ControladorImportacao {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> importar(@RequestParam("arquivo") MultipartFile arquivo) {
-        if (arquivo.isEmpty()) {
-            return problema("arquivo vazio");
-        }
+    public ResumoImportacao importar(@RequestParam("arquivo") MultipartFile arquivo) {
         try (InputStream entrada = arquivo.getInputStream()) {
-            return ResponseEntity.ok(importador.importar(entrada));
-        } catch (CabecalhoInvalidoException e) {
-            return problema(e.getMessage());
+            return importador.importar(entrada);
         } catch (IOException e) {
-            return problema("nao foi possivel ler o arquivo");
+            throw new UncheckedIOException("Falha ao ler o arquivo enviado", e);
         }
-    }
-
-    private static ResponseEntity<ProblemDetail> problema(String detalhe) {
-        ProblemDetail corpo = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalhe);
-        corpo.setTitle("Requisicao invalida");
-        return ResponseEntity.badRequest().body(corpo);
     }
 }
