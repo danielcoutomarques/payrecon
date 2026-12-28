@@ -129,12 +129,18 @@ O CSV precisa do cabeçalho `provedor,idExterno,valor,moeda,situacao,ocorridaEm`
 
 ## Deploy
 
+## Deploy
+
 O sistema sobe inteiro com Docker: banco, API e front.
 
-    docker compose up --build   # http://localhost:4200
+```bash
+docker compose up --build   # http://localhost:4200
+```
 
-- postgres - Postgres 16 em volume payrecon-dados, porta 5433 no host.
-- api - jar Java 21 na 8080; fala com postgres:5432 pela rede do compose e aplica as migrations do Flyway ao subir.
-- web - Angular compilado e servido por nginx na 4200; o nginx repassa /api para api:8080, entao o front nao precisa de URL absoluta.
+| Serviço | Porta no host | O que faz |
+|---|---|---|
+| `postgres` | 5433 | Postgres 16 em volume `payrecon-dados`. |
+| `api` | 8080 | Jar Java 21; fala com `postgres:5432` pela rede do compose e aplica as migrations do Flyway ao subir. |
+| `web` | 4200 | Angular compilado servido por nginx; repassa `/api` para `api:8080`, então o front não precisa de URL absoluta. |
 
-Fora do Docker continua como antes: docker compose up postgres, ./mvnw spring-boot:run e npm run start:api em web/.
+Fora do Docker continua como antes: `docker compose up postgres`, `./mvnw spring-boot:run` e `npm run start:api` em `web/`.
