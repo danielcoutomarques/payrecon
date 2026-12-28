@@ -2,18 +2,45 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: payrecon
       POSTGRES_USER: payrecon
       POSTGRES_PASSWORD: payrecon
+      POSTGRES_DB: payrecon
     ports:
+      # 5433 no host evita conflito com um Postgres local na 5432.
       - "5433:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - payrecon-dados:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U payrecon -d payrecon"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # O app usa localhost:5433 quando roda fora do Docker. Aqui o host e o
+      # nome do servico na rede do compose, na porta interna 5432.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payrecon
+      SPRING_DATASOURCE_USERNAME: payrecon
+      SPRING_DATASOURCE_PASSWORD: payrecon
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      # 4200:80 mantem o endereco que voce ja usa no navegador.
+      - "4200:80"
+    depends_on:
+      - api
+
 volumes:
-  pgdata:
+  payrecon-dados:
