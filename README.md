@@ -37,6 +37,7 @@ flowchart TB
         ci["POST /api/v1/transacoes/importacao"]
         cc["POST /api/v1/conciliacoes"]
         cl["GET /api/v1/conciliacoes/:id"]
+        cll["GET /api/v1/conciliacoes"]
     end
 
     subgraph regras["Serviços"]
@@ -56,6 +57,7 @@ flowchart TB
     extrato --> ci --> ii -->|"insert on conflict do nothing"| ti
     cc --> sc
     cl --> sc
+    cll --> sc
     sc -->|"lê na janela por ocorrida_em"| tp
     sc -->|"lê na janela por ocorrida_em"| ti
     sc -->|"grava execução e divergências"| ec
