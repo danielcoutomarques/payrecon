@@ -143,4 +143,6 @@ docker compose up --build   # http://localhost:4200
 
 Os três serviços têm `healthcheck` e `restart: unless-stopped`; a API só sobe depois do Postgres saudável, e o `web` só depois da API.
 
+`docker stop` e `docker kill` são parada manual e não disparam o restart; para ver a política agir, mate o processo dentro do container: `docker exec payrecon-api-1 sh -c "kill -9 1"`.
+
 Fora do Docker continua como antes: `docker compose up postgres`, `./mvnw spring-boot:run` e `npm run start:api` em `web/`.
