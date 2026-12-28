@@ -1,0 +1,61 @@
+<section>
+  <h2>Divergências acumuladas</h2>
+  <p>
+    Soma de todas as execuções. O número é de <strong>ocorrências</strong>, não de transações
+    distintas: a mesma transação pode divergir em várias rodadas, e um par pode gerar duas linhas.
+  </p>
+  <form (ngSubmit)="carregar()">
+    <label>Execuções a partir de<input name="inicio" type="datetime-local" [(ngModel)]="inicioLocal"></label>
+    <label>Até<input name="fim" type="datetime-local" [(ngModel)]="fimLocal"></label>
+    <button type="submit">Filtrar</button>
+    <button type="button" class="limpa" (click)="limpar()">Limpar</button>
+  </form>
+  @if (erro()) { <p class="erro">{{ erro() }}</p> }
+  @if (carregando()) { <p>carregando...</p> }
+</section>
+
+@if (resumo(); as r) {
+  <section>
+    <h2>Totais <small>{{ r.totalExecucoes }} execuções com divergência</small></h2>
+    <table>
+      <thead><tr><th>Ocorrências</th><th>Execuções</th></tr></thead>
+      <tbody>
+        <tr><td>{{ r.totalOcorrencias }}</td><td>{{ r.totalExecucoes }}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Por tipo <small>{{ r.porTipo.length }}</small></h2>
+    <table>
+      <thead><tr><th>Tipo</th><th>Ocorrências</th></tr></thead>
+      <tbody>
+        @for (c of r.porTipo; track c.tipo) {
+          <tr><td>{{ c.tipo }}</td><td>{{ c.ocorrencias }}</td></tr>
+        }
+        @if (r.porTipo.length === 0) {
+          <tr><td colspan="2">nenhuma divergência no período</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Chaves mais frequentes <small>até 5</small></h2>
+    <table>
+      <thead><tr><th>Provedor</th><th>Id externo</th><th>Ocorrências</th></tr></thead>
+      <tbody>
+        @for (d of r.maisFrequentes; track d.provedor + d.idExterno) {
+          <tr>
+            <td>{{ d.provedor }}</td>
+            <td><code>{{ d.idExterno }}</code></td>
+            <td>{{ d.ocorrencias }}</td>
+          </tr>
+        }
+        @if (r.maisFrequentes.length === 0) {
+          <tr><td colspan="3">nenhuma divergência no período</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

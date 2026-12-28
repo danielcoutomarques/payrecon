@@ -103,3 +103,12 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 **Decisão.** `VALOR_DIVERGENTE` e `SITUACAO_DIVERGENTE` são linhas distintas em `divergencia_conciliacao`, cada uma com os valores dos dois lados. `total_divergentes` em `execucao_conciliacao` conta linhas, não pares.
 
 **Consequência.** Quem trata divergência recebe fatos atômicos. O contador pode ser maior que o número de transações divergentes — é INTENCIONAL e deve ser lido assim.
+
+## 14. Relatório agregado conta ocorrências, não transações distintas
+
+**Contexto.** O detalhe de uma execução responde o que divergiu naquela rodada. Somar rodadas levanta outra pergunta — "o que vem divergindo" — e a resposta depende do que se conta.
+
+**Decisão.** `GET /api/v1/divergencias/resumo` agrupa `divergencia_conciliacao` por tipo e por `(provedor, id_externo)`, sem `distinct` em transação. O filtro de período usa `inicio_periodo`/`fim_periodo` de `execucao_conciliacao`, não `ocorrida_em`: a unidade agregada é a execução.
+
+**Consequência.** O total é de ocorrências: a mesma transação que diverge em cinco rodadas conta cinco vezes, e um par com valor e situação diferentes conta duas. É intencional — mede recorrência, não carteira. Quem precisa do número de transações distintas usa o detalhe de cada execução.
+
