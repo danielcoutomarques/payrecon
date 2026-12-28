@@ -123,9 +123,8 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 
 ## 16. Healthcheck nos tres servicos, com dependencia por saude
 
-**Contexto.** `depends_on` sozinho espera o container existir, nao o servico responder. A API subia antes de o Postgres aceitar conexao, e o `web` antes de a API escutar.
+**Contexto.** depends_on sozinho espera o container existir, nao o servico responder. A API subia antes de o Postgres aceitar conexao, e o web antes de a API escutar.
 
-**Decisao.** Cada servico tem healthcheck proprio: `pg_isready` no Postgres, `curl` no `/actuator/health` da API, `wget` na raiz do nginx. `depends_on` usa `condition: service_healthy`. O `curl` e instalado na etapa final do Dockerfile da API porque a imagem JRE nao traz cliente HTTP.
+**Decisao.** Cada servico tem healthcheck proprio: pg_isready no Postgres, curl no /actuator/health da API e wget na raiz do nginx usando 127.0.0.1 (localhost resolvia para IPv6 e o nginx escuta em IPv4). depends_on usa condition: service_healthy. O curl entra na etapa final do Dockerfile da API porque a imagem JRE nao traz cliente HTTP.
 
-**Consequencia.** A ordem de subida e por saude, nao por tempo. O `restart: unless-stopped` cobre queda do processo. O custo e um `apt-get install curl` na imagem final e uma chamada HTTP a cada 10s no `api`.
-
+**Consequencia.** A ordem de subida e por saude, nao por tempo, e restart: unless-stopped cobre queda do processo. O custo e um apt-get install curl na imagem final e uma chamada HTTP a cada 10s no api.
