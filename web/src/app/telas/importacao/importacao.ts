@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ImportacaoServico } from '../../servicos/importacao-servico';
 import { detalheDoErro } from '../../servicos/erro';
 import { ResumoImportacao } from '../../modelos/importacao';
 
 @Component({
   selector: 'app-importacao',
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './importacao.html',
 })
 export class Importacao {
