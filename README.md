@@ -129,8 +129,6 @@ O CSV precisa do cabeçalho `provedor,idExterno,valor,moeda,situacao,ocorridaEm`
 
 ## Deploy
 
-## Deploy
-
 O sistema sobe inteiro com Docker: banco, API e front.
 
 ```bash
