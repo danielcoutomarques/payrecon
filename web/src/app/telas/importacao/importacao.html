@@ -1,0 +1,43 @@
+<section>
+  <h2>Importar extrato CSV</h2>
+  <p>Cabecalho esperado: <code>provedor,idExterno,valor,moeda,situacao,ocorridaEm</code></p>
+  <form (ngSubmit)="enviar()">
+    <label>Arquivo<input type="file" accept=".csv,text/csv" (change)="aoSelecionar($event)"></label>
+    <button type="submit" [disabled]="enviando()">Enviar</button>
+  </form>
+  @if (erro()) { <p class="erro">{{ erro() }}</p> }
+  @if (enviando()) { <p>enviando...</p> }
+</section>
+
+@if (resumo(); as r) {
+  <section>
+    <h2>Resultado <small>{{ nomeArquivo() }}</small></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Linhas lidas</th><th>Criadas</th><th>Repetidas</th><th>Inválidas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ r.linhasLidas }}</td>
+          <td>{{ r.criadas }}</td>
+          <td>{{ r.repetidas }}</td>
+          <td>{{ r.invalidas }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    @if (r.erros.length > 0) {
+      <h2 style="margin-top:1rem">Erros</h2>
+      <table>
+        <thead><tr><th>Linha</th><th>Motivo</th></tr></thead>
+        <tbody>
+          @for (e of r.erros; track e.linha) {
+            <tr><td>{{ e.linha }}</td><td>{{ e.motivo }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

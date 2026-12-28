@@ -1,0 +1,53 @@
+<p><a routerLink="/conciliacoes">← voltar ao histórico</a></p>
+
+@if (erro()) { <p class="erro">{{ erro() }}</p> }
+
+@if (execucao(); as e) {
+  <section>
+    <h2>Execução <code>{{ e.execucaoId }}</code></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Início</th><th>Fim</th><th>Conciliadas</th><th>Divergentes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ e.inicioPeriodo | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ e.fimPeriodo | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ e.totalConciliadas }}</td>
+          <td>{{ e.totalDivergentes }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Divergências <small>{{ e.divergencias.length }}</small></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th><th>Provedor</th><th>Id externo</th>
+          <th>Valor provedor</th><th>Valor interno</th>
+          <th>Situação provedor</th><th>Situação interno</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of e.divergencias; track d.tipo + d.idExterno) {
+          <tr>
+            <td>{{ d.tipo }}</td>
+            <td>{{ d.provedor }}</td>
+            <td><code>{{ d.idExterno }}</code></td>
+            <td>{{ d.valorProvedor === null ? '—' : (d.valorProvedor | number: '1.2-2') }}</td>
+            <td>{{ d.valorInterno === null ? '—' : (d.valorInterno | number: '1.2-2') }}</td>
+            <td>{{ d.situacaoProvedor ?? '—' }}</td>
+            <td>{{ d.situacaoInterno ?? '—' }}</td>
+          </tr>
+        }
+        @if (e.divergencias.length === 0) {
+          <tr><td colspan="7">nenhuma divergência nesta execução</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

@@ -1,0 +1,43 @@
+<section>
+  <h2>Rodar conciliação</h2>
+  <p>As duas datas formam a janela. O fim é exclusivo no backend.</p>
+  <form (ngSubmit)="conciliar()">
+    <label>Início<input name="inicio" type="datetime-local" [(ngModel)]="inicioLocal" required></label>
+    <label>Fim<input name="fim" type="datetime-local" [(ngModel)]="fimLocal" required></label>
+    <button type="submit">Conciliar</button>
+  </form>
+  @if (erro()) { <p class="erro">{{ erro() }}</p> }
+  @if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
+</section>
+
+<section>
+  <h2>Histórico <small>{{ total() }} execuções</small></h2>
+  @if (carregando()) { <p>carregando...</p> }
+  <table>
+    <thead>
+      <tr>
+        <th>Execução</th><th>Início</th><th>Fim</th><th>Conciliadas</th><th>Divergentes</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (e of execucoes(); track e.execucaoId) {
+        <tr>
+          <td><code>{{ e.execucaoId.slice(0, 8) }}</code></td>
+          <td>{{ e.inicioPeriodo | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ e.fimPeriodo | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ e.totalConciliadas }}</td>
+          <td>{{ e.totalDivergentes }}</td>
+          <td><a [routerLink]="['/conciliacoes', e.execucaoId]">detalhe</a></td>
+        </tr>
+      }
+      @if (execucoes().length === 0 && !carregando()) {
+        <tr><td colspan="6">nenhuma execução</td></tr>
+      }
+    </tbody>
+  </table>
+  <div class="paginacao">
+    <button class="limpa" [disabled]="pagina() === 0" (click)="paginaAnterior()">anterior</button>
+    <span>página {{ pagina() + 1 }}</span>
+    <button class="limpa" [disabled]="(pagina() + 1) * tamanho >= total()" (click)="proximaPagina()">próxima</button>
+  </div>
+</section>

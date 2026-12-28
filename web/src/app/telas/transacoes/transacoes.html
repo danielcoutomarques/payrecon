@@ -1,0 +1,51 @@
+<section>
+  <h2>Ingerir transação</h2>
+  <form (ngSubmit)="ingerir()">
+    <label>Provedor<input name="provedor" [(ngModel)]="formulario.provedor" required></label>
+    <label>Id externo<input name="idExterno" [(ngModel)]="formulario.idExterno" required></label>
+    <label>Valor<input name="valor" type="number" step="0.01" [(ngModel)]="formulario.valor" required></label>
+    <label>Moeda<input name="moeda" [(ngModel)]="formulario.moeda" maxlength="3" size="5" required></label>
+    <label>Situação
+      <select name="situacao" [(ngModel)]="formulario.situacao">
+        @for (s of situacoes; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </label>
+    <label>Ocorrida em<input name="ocorridaEm" type="datetime-local" [(ngModel)]="formulario.ocorridaEmLocal" required></label>
+    <button type="submit">Ingerir</button>
+  </form>
+  @if (erro()) { <p class="erro">{{ erro() }}</p> }
+  @if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
+</section>
+
+<section>
+  <h2>Transações <small>{{ total() }}</small></h2>
+  @if (carregando()) { <p>carregando...</p> }
+  <table>
+    <thead>
+      <tr>
+        <th>Provedor</th><th>Id externo</th><th>Valor</th><th>Moeda</th>
+        <th>Situação</th><th>Ocorrida em</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of transacoes(); track t.id) {
+        <tr>
+          <td>{{ t.provedor }}</td>
+          <td><code>{{ t.idExterno }}</code></td>
+          <td>{{ t.valor | number: '1.2-2' }}</td>
+          <td>{{ t.moeda }}</td>
+          <td>{{ t.situacao }}</td>
+          <td>{{ t.ocorridaEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+        </tr>
+      }
+      @if (transacoes().length === 0 && !carregando()) {
+        <tr><td colspan="6">nenhuma transação</td></tr>
+      }
+    </tbody>
+  </table>
+  <div class="paginacao">
+    <button class="limpa" [disabled]="pagina() === 0" (click)="paginaAnterior()">anterior</button>
+    <span>página {{ pagina() + 1 }}</span>
+    <button class="limpa" [disabled]="(pagina() + 1) * tamanho >= total()" (click)="proximaPagina()">próxima</button>
+  </div>
+</section>

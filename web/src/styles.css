@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f5f6f8; color: #1c2024; }
+.topo { display: flex; align-items: center; gap: 2rem; padding: 0.75rem 1.5rem; background: #10243a; color: #fff; }
+.topo h1 { font-size: 1.1rem; margin: 0; }
+.topo nav { display: flex; gap: 1rem; }
+.topo a { color: #c9d6e3; text-decoration: none; font-size: 0.9rem; }
+.topo a.ativo { color: #fff; border-bottom: 2px solid #4da3ff; }
+.conteudo { max-width: 1080px; margin: 0 auto; padding: 1.5rem; }
+section { background: #fff; border: 1px solid #dfe3e8; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+h2 { font-size: 1rem; margin: 0 0 0.75rem; }
+h2 small { color: #5c6773; font-weight: 400; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #eceff3; }
+th { color: #5c6773; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.75rem; color: #5c6773; }
+input, select { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid #cfd6de; border-radius: 4px; }
+button { font: inherit; padding: 0.4rem 0.9rem; border: 0; border-radius: 4px; background: #10243a; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.limpa { background: transparent; color: #10243a; border: 1px solid #cfd6de; }
+.erro { color: #b3261e; }
+.aviso { color: #0b6b3a; }
+.paginacao { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.75rem; font-size: 0.85rem; }
+code { background: #eef1f5; padding: 0.05rem 0.3rem; border-radius: 3px; }
