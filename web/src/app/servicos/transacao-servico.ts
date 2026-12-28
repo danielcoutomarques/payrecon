@@ -14,6 +14,10 @@ export class TransacaoServico {
     return this.http.get<Pagina<RespostaTransacao>>(this.base, { params });
   }
 
+  buscar(id: string): Observable<RespostaTransacao> {
+    return this.http.get<RespostaTransacao>(`${this.base}/${id}`);
+  }
+
   /** observe: 'response' para a tela distinguir 201 (criada) de 200 (ja existia). */
   ingerir(requisicao: RequisicaoIngestao): Observable<HttpResponse<RespostaTransacao>> {
     return this.http.post<RespostaTransacao>(this.base, requisicao, { observe: 'response' });

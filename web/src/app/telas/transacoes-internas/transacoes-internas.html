@@ -1,0 +1,34 @@
+<section>
+  <h2>Fonte interna <small>{{ total() }} transações importadas</small></h2>
+  <p>O que veio do extrato CSV. É este lado que a conciliação compara com o provedor.</p>
+  @if (erro()) { <p class="erro">{{ erro() }}</p> }
+  @if (carregando()) { <p>carregando...</p> }
+  <table>
+    <thead>
+      <tr>
+        <th>Provedor</th><th>Id externo</th><th>Valor</th><th>Moeda</th>
+        <th>Situação</th><th>Ocorrida em</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of transacoes(); track t.id) {
+        <tr>
+          <td>{{ t.provedor }}</td>
+          <td><code>{{ t.idExterno }}</code></td>
+          <td>{{ t.valor | number: '1.2-2' }}</td>
+          <td>{{ t.moeda }}</td>
+          <td>{{ t.situacao }}</td>
+          <td>{{ t.ocorridaEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+        </tr>
+      }
+      @if (transacoes().length === 0 && !carregando()) {
+        <tr><td colspan="6">nenhuma transação na fonte interna ainda — importe um extrato</td></tr>
+      }
+    </tbody>
+  </table>
+  <div class="paginacao">
+    <button class="limpa" [disabled]="pagina() === 0" (click)="paginaAnterior()">anterior</button>
+    <span>página {{ pagina() + 1 }}</span>
+    <button class="limpa" [disabled]="(pagina() + 1) * tamanho >= total()" (click)="proximaPagina()">próxima</button>
+  </div>
+</section>

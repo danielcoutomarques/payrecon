@@ -1,13 +1,14 @@
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TransacaoServico } from '../../servicos/transacao-servico';
 import { detalheDoErro } from '../../servicos/erro';
 import { RespostaTransacao, SITUACOES, SituacaoTransacao } from '../../modelos/transacao';
 
 @Component({
   selector: 'app-transacoes',
-  imports: [FormsModule, DatePipe, DecimalPipe],
+  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe],
   templateUrl: './transacoes.html',
 })
 export class Transacoes {

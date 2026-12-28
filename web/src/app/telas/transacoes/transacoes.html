@@ -24,7 +24,7 @@
     <thead>
       <tr>
         <th>Provedor</th><th>Id externo</th><th>Valor</th><th>Moeda</th>
-        <th>Situação</th><th>Ocorrida em</th>
+        <th>Situação</th><th>Ocorrida em</th><th></th>
       </tr>
     </thead>
     <tbody>
@@ -36,10 +36,11 @@
           <td>{{ t.moeda }}</td>
           <td>{{ t.situacao }}</td>
           <td>{{ t.ocorridaEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td><a [routerLink]="['/transacoes', t.id]">detalhe</a></td>
         </tr>
       }
       @if (transacoes().length === 0 && !carregando()) {
-        <tr><td colspan="6">nenhuma transação</td></tr>
+        <tr><td colspan="7">nenhuma transação</td></tr>
       }
     </tbody>
   </table>

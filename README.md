@@ -17,6 +17,7 @@ A garantia aqui não está no código: está na constraint `unique (provedor, id
 | `POST` | `/api/v1/transacoes` | Ingere transação. `201` com `Location` na primeira vez, `200` quando já existe. |
 | `GET` | `/api/v1/transacoes/{id}` | Busca por id. |
 | `GET` | `/api/v1/transacoes?pagina=0&tamanho=20` | Listagem paginada, tamanho máximo de 100. |
+| `GET` | `/api/v1/transacoes-internas?pagina=0&tamanho=20` | Listagem paginada da fonte interna, o que veio do extrato CSV. |
 | `POST` | `/api/v1/transacoes/importacao` | Importa extrato CSV. Devolve o resumo: lidas, criadas, repetidas, inválidas e os erros por linha. |
 | `POST` | `/api/v1/conciliacoes` | Compara provedor e fonte interna na janela informada e devolve o resumo com as divergências. |
 | `GET` | `/api/v1/conciliacoes/{id}` | Relê uma execução já gravada com suas divergências. `404` quando não existe. |

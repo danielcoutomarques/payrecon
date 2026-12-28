@@ -17,6 +17,7 @@ Estado do projeto e o que vem depois. O critério é registro honesto sobre o qu
 - Motor de matching em `POST /api/v1/conciliacoes`, com janela obrigatória e quatro tipos de divergência
 - Leitura de execução de conciliação em `GET /api/v1/conciliacoes/{id}`
 - Listagem paginada de execuções em `GET /api/v1/conciliacoes`
+- Listagem da fonte interna em `GET /api/v1/transacoes-internas`, com tela própria no front
 - Front Angular standalone em `web/`: conciliação, detalhe, transações e importação
 
 ## Fora de escopo
