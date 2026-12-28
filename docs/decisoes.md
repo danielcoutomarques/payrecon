@@ -120,3 +120,12 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 **Decisao.** O nginx que serve o dist repassa /api/ para api:8080 na rede do compose. O front continua chamando caminhos relativos, sem baseUrl nem CORS no backend.
 
 **Consequencia.** O mesmo codigo funciona em dev (proxy do ng serve) e em producao (proxy do nginx). Se um dia front e API forem para hosts diferentes, o proxy do nginx deixa de valer e entra CORS no cliente.
+
+## 16. Healthcheck nos tres servicos, com dependencia por saude
+
+**Contexto.** `depends_on` sozinho espera o container existir, nao o servico responder. A API subia antes de o Postgres aceitar conexao, e o `web` antes de a API escutar.
+
+**Decisao.** Cada servico tem healthcheck proprio: `pg_isready` no Postgres, `curl` no `/actuator/health` da API, `wget` na raiz do nginx. `depends_on` usa `condition: service_healthy`. O `curl` e instalado na etapa final do Dockerfile da API porque a imagem JRE nao traz cliente HTTP.
+
+**Consequencia.** A ordem de subida e por saude, nao por tempo. O `restart: unless-stopped` cobre queda do processo. O custo e um `apt-get install curl` na imagem final e uma chamada HTTP a cada 10s no `api`.
+

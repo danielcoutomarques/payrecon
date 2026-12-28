@@ -141,4 +141,6 @@ docker compose up --build   # http://localhost:4200
 | `api` | 8080 | Jar Java 21; fala com `postgres:5432` pela rede do compose e aplica as migrations do Flyway ao subir. |
 | `web` | 4200 | Angular compilado servido por nginx; repassa `/api` para `api:8080`, então o front não precisa de URL absoluta. |
 
+Os três serviços têm `healthcheck` e `restart: unless-stopped`; a API só sobe depois do Postgres saudável, e o `web` só depois da API.
+
 Fora do Docker continua como antes: `docker compose up postgres`, `./mvnw spring-boot:run` e `npm run start:api` em `web/`.

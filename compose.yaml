@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: payrecon
       POSTGRES_PASSWORD: payrecon
@@ -20,9 +21,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    restart: unless-stopped
     environment:
-      # O app usa localhost:5433 quando roda fora do Docker. Aqui o host e o
-      # nome do servico na rede do compose, na porta interna 5432.
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payrecon
       SPRING_DATASOURCE_USERNAME: payrecon
       SPRING_DATASOURCE_PASSWORD: payrecon
@@ -31,16 +31,32 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # 30s de folga: a JVM leva alguns segundos para subir e as migrations rodam no boot.
+      start_period: 30s
 
   web:
     build:
       context: ./web
       dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       # 4200:80 mantem o endereco que voce ja usa no navegador.
       - "4200:80"
     depends_on:
-      - api
+      # Espera a API ficar saudavel, nao so o container existir.
+      api:
+        condition: service_healthy
+    healthcheck:
+      # wget do busybox vem no nginx:alpine; nao precisa instalar nada.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   payrecon-dados:
