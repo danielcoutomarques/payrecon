@@ -22,6 +22,47 @@ A garantia aqui não está no código: está na constraint `unique (provedor, id
 | `GET` | `/api/v1/conciliacoes/{id}` | Relê uma execução já gravada com suas divergências. `404` quando não existe. |
 | `GET` | `/actuator/health` | Estado da aplicação. |
 
+## Arquitetura
+
+```mermaid
+flowchart TB
+    subgraph entrada["Quem chama"]
+        provedor["Provedor de pagamento"]
+        extrato["Extrato CSV do sistema interno"]
+    end
+
+    subgraph http["Camada HTTP"]
+        ct["POST /api/v1/transacoes"]
+        ci["POST /api/v1/transacoes/importacao"]
+        cc["POST /api/v1/conciliacoes"]
+        cl["GET /api/v1/conciliacoes/:id"]
+    end
+
+    subgraph regras["Serviços"]
+        si["ServicoIngestao"]
+        ii["ServicoIngestaoInterna"]
+        sc["ServicoConciliacao"]
+    end
+
+    subgraph banco["PostgreSQL"]
+        tp[("transacao_pagamento")]
+        ti[("transacao_interna")]
+        ec[("execucao_conciliacao")]
+        dc[("divergencia_conciliacao")]
+    end
+
+    provedor --> ct --> si -->|"insert on conflict do nothing"| tp
+    extrato --> ci --> ii -->|"insert on conflict do nothing"| ti
+    cc --> sc
+    cl --> sc
+    sc -->|"lê na janela por ocorrida_em"| tp
+    sc -->|"lê na janela por ocorrida_em"| ti
+    sc -->|"grava execução e divergências"| ec
+    sc --> dc
+```
+
+As duas entradas não conversam entre si: webhook alimenta `transacao_pagamento`, importação alimenta `transacao_interna`. Cada uma garante a própria idempotência pela constraint única, com `on conflict do nothing`. A conciliação é a única peça que lê as duas tabelas, sempre com a janela obrigatória, e é a única que escreve em `execucao_conciliacao` e `divergencia_conciliacao`.
+
 ## Decisões de projeto
 
 - **Idempotência no banco**, não no código. `find` seguido de `save` não sobrevive a concorrência: duas requisições passam pela consulta vazia ao mesmo tempo e a segunda falha com violação de constraint sob carga.
