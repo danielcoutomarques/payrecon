@@ -78,6 +78,18 @@ As duas entradas não conversam entre si: webhook alimenta `transacao_pagamento`
 
 O detalhe de cada decisão, incluindo as alternativas descartadas, está em [docs/decisoes.md](docs/decisoes.md).
 
+## Front-end
+
+Angular 22 standalone em `web/`, consumindo a API pela mesma origem via proxy do `ng serve`.
+
+```bash
+cd web
+npm ci
+npm run start:api   # http://localhost:4200, com /api encaminhado para a 8080
+```
+
+Telas: historico e execucao de conciliacao, listagem e ingestao de transacoes, importacao de extrato CSV. O backend precisa estar rodando na 8080.
+
 ## Stack
 
 Java 21, Spring Boot, Spring Data JPA, PostgreSQL 16, Flyway, Maven Wrapper, Docker Compose
