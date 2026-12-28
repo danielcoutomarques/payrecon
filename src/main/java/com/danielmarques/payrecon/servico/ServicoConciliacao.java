@@ -2,11 +2,15 @@ package com.danielmarques.payrecon.servico;
 
 import com.danielmarques.payrecon.api.dto.DivergenciaResumo;
 import com.danielmarques.payrecon.api.dto.RespostaConciliacao;
+import com.danielmarques.payrecon.api.dto.ResumoExecucaoConciliacao;
 import com.danielmarques.payrecon.dominio.TipoDivergencia;
 import com.danielmarques.payrecon.dominio.TransacaoInterna;
 import com.danielmarques.payrecon.dominio.TransacaoPagamento;
 import com.danielmarques.payrecon.repositorio.RepositorioTransacao;
 import com.danielmarques.payrecon.repositorio.RepositorioTransacaoInterna;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -168,6 +172,38 @@ public class ServicoConciliacao {
                 execucao.totalConciliadas(),
                 execucao.totalDivergentes(),
                 divergencias));
+    }
+
+    /**
+     * Lista as execucoes gravadas, da mais recente para a mais antiga.
+     *
+     * O limite por pagina e repetido aqui, e nao so no controlador, porque
+     * este metodo tambem pode ser chamado de outro lugar no futuro e um
+     * tamanho de pagina aberto derruba o banco sem querer.
+     */
+    @Transactional(readOnly = true)
+    public Page<ResumoExecucaoConciliacao> listar(int pagina, int tamanho) {
+        int paginaSegura = Math.max(pagina, 0);
+        int tamanhoSeguro = Math.min(Math.max(tamanho, 1), 100);
+
+        Long total = jdbc.queryForObject(
+                "select count(*) from execucao_conciliacao", Long.class);
+
+        List<ResumoExecucaoConciliacao> itens = jdbc.query("""
+                select id, inicio_periodo, fim_periodo, total_conciliadas, total_divergentes
+                  from execucao_conciliacao
+                 order by inicio_periodo desc, id
+                 limit ? offset ?
+                """, (rs, linha) -> new ResumoExecucaoConciliacao(
+                        rs.getObject("id", UUID.class),
+                        rs.getObject("inicio_periodo", OffsetDateTime.class),
+                        rs.getObject("fim_periodo", OffsetDateTime.class),
+                        rs.getInt("total_conciliadas"),
+                        rs.getInt("total_divergentes")),
+                tamanhoSeguro, (long) paginaSegura * tamanhoSeguro);
+
+        return new PageImpl<>(itens, PageRequest.of(paginaSegura, tamanhoSeguro),
+                total == null ? 0 : total);
     }
 
     private static String chave(String provedor, String idExterno) {

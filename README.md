@@ -20,6 +20,7 @@ A garantia aqui não está no código: está na constraint `unique (provedor, id
 | `POST` | `/api/v1/transacoes/importacao` | Importa extrato CSV. Devolve o resumo: lidas, criadas, repetidas, inválidas e os erros por linha. |
 | `POST` | `/api/v1/conciliacoes` | Compara provedor e fonte interna na janela informada e devolve o resumo com as divergências. |
 | `GET` | `/api/v1/conciliacoes/{id}` | Relê uma execução já gravada com suas divergências. `404` quando não existe. |
+| `GET` | `/api/v1/conciliacoes?pagina=0&tamanho=20` | Lista as execuções de conciliação, da mais recente para a mais antiga, sem as divergências. |
 | `GET` | `/actuator/health` | Estado da aplicação. |
 
 ## Arquitetura
