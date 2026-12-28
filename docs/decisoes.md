@@ -112,3 +112,11 @@ Cada entrada traz o contexto, a decisão e a consequência. O objetivo é que qu
 
 **Consequência.** O total é de ocorrências: a mesma transação que diverge em cinco rodadas conta cinco vezes, e um par com valor e situação diferentes conta duas. É intencional — mede recorrência, não carteira. Quem precisa do número de transações distintas usa o detalhe de cada execução.
 
+
+## 15. Proxy de /api no nginx, nao no Angular
+
+**Contexto.** Em desenvolvimento o ng serve usa proxy.conf.json. Publicado, o bundle do Angular nao tem proxy; cada chamada a /api sairia para a origem do front.
+
+**Decisao.** O nginx que serve o dist repassa /api/ para api:8080 na rede do compose. O front continua chamando caminhos relativos, sem baseUrl nem CORS no backend.
+
+**Consequencia.** O mesmo codigo funciona em dev (proxy do ng serve) e em producao (proxy do nginx). Se um dia front e API forem para hosts diferentes, o proxy do nginx deixa de valer e entra CORS no cliente.
